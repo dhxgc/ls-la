@@ -28,7 +28,8 @@ mv step_linux_amd64/bin/step /usr/local/bin
 
 #### 2.1. Серт в доверенные:
 ```bash
-cp ~/.step/certs/root_ca.crt /etc/pki/ca-trust/source/anchors/
+cp ~/.step/certs/root_ca.crt /etc/pki/ca-trust/source/anchors/		# хз для какой системы может альт ссаный
+cp root_ca.crt /usr/local/share/ca-certificates/ 					# debian13
 update-ca-trust
 ```
 
@@ -46,5 +47,35 @@ step ca certificate \
   example.crt \ 
   example.key \
   --provisioner admin@example.com
+  
+  
+step ca certificate --not-after 1h --san "localhost" --san "test1crt" "192.168.1.38" test1.crt test1.key --provisioner admin@dhxgc.local
 ```
 
+#### 5. Срок жизни сертификатов:
+По умолчанию срок жизни 24 часа. Изменить его можно через `ca.json`. В блок `authority` добавил блок `claims`:
+```json
+	"authority": {
+                "claims": {
+                        "minTLSCertDuration": "5m",
+                        "defaultTLSCertDuration": "87600h",
+                        "maxTLSCertDuration": "87600h"
+                },
+                "provisioners": [
+                        {
+                                "type": "JWK",
+                                "name": "admin@dhxgc.local",
+                                "key": {
+                                        "use": "sig",
+                                        "kty": "EC",
+                                        "kid": "ClGtzAFcYAJ2Qnl8lZcLIU_jqkxHYCQCJaPFX6ml2Bs",
+                                        "crv": "P-256",
+                                        "alg": "ES256",
+                                        "x": "AW6onl8-1hpd4mdSL5qg7wTtDFu_aju2HyP7fZnLZHk",
+                                        "y": "ceZW6ev0-1xTQ-TEelzc9V4K0eKOX7xNFTF0WjL4LUQ"
+                                },
+                                "encryptedKey": "eyJhbGciOiJQQkVTMi1IUzI1NitBMTI4S1ciLCJjdHkiOiJqd2sranNvbiIsImVuYyI6IkEyNTZHQ00iLCJwMmMiOjYwMDAwMCwicDJzIjoiZHM4V2cySFZ6bjVpUWwxb2NyQU80QSJ9.ss9BPDQHMD8HJw0gnPiZPU7ewqbGiWjxNHtzHLKCFLdrNASb8TYfGQ.7bdxiXzT6qlVHDmH.1Hl2fi-O00KPMLxLJkxvbQCjx_VL-URMZ5OIGIBHjw8HuK457EHN-FgpLpfe0I2UOpXBSP5afAvHpIGzu_9y0OEUmS5hmt5H3BXpM_LKQdqPn4_l7kkQbA4ucJWRbBqrOZd6u087wyydKCI2_CBvBSaW87_U0f5LRyZEazpoN9Zrk7L_E3Ml6VRacvJqkLHm7kjLS3cawcH_iDqS9McGdy-2E-348FGrpbNwlRiAusnF2-2edvwAQFpvnnUXAfvqujY4zYonGSKc-HFl6Ts6DZgz1qjp1Jnh0IizuM5GzxXhAid613OM9GCUBK0bXOm2DrK2kEB065Y2hc2mubI.F3sk0z_IWT4sTEiaWVRGPA"
+                        }
+                ]
+        },
+```
