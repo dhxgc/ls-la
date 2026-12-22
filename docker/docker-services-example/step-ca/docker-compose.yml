@@ -11,6 +11,7 @@ services:
       - ./certs:/home/step/certs
     environment:
       DOCKER_STEPCA_INIT_NAME: "dhxgc.local CA"
-      DOCKER_STEPCA_INIT_DNS_NAMES: "localhost"
+      DOCKER_STEPCA_INIT_DNS_NAMES: "ca.dhxgc.local"
       DOCKER_STEPCA_INIT_PROVISIONER_NAME: "admin@dhxgc.local"
       DOCKER_STEPCA_INIT_PASSWORD: "kk"
+      TZ: "Asia/Yekaterinburg"

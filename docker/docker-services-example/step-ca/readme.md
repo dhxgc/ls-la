@@ -6,6 +6,7 @@
 step-ca  | 2025/05/23 12:08:06 X.509 Root Fingerprint: 9a9c8189a92b5113935745d67c1ff3055d40cb97be3f7fec6e9ec79476817b04
 ```
 2. Для управлялки есть автокомплит, нужно из `step_linux_amd64/autocomplete/bash_autocomplete` функцию и вызов скопировать в `/etc/bashrc` или `~/.bashrc`
+3. При выдаче сертификата с SAN, если в CN указано доменное имя, а в SAN указан IP - то серт будет доверенным только для IP, а то что в CN - его ваще не ебет. Поэтому надо указывать доменное имя вторым параметром в SAN.
 
 <br>
 
@@ -42,12 +43,17 @@ step ca bootstrap --ca-url https://<step-ca-ip>:9000 --fingerprint ___HASH___
 #### 4.  Выпуск сертов:
 > `provisioner` - из композа, вместо `example.local` - ___нужный CN___
 ```bash
+# Минимальная команда для выдачи сертификта
 step ca certificate \
   "example.local" \
   example.crt \ 
   example.key \
   --provisioner admin@example.com
-  
+
+# Дополнительные параметры
+  --san "192.168.1.100" --san "some.dhxgc.local" # указать SAN (дополнительные имена, по которым будут обращаться)
+  --not-after 2026-12-22T18:10:00Z				 # когда истекает сертификат (стоит учесть время, которое стоит на CA)
+  --not-after 1h								 # когда истекает сертификат (через 1 час)
   
 step ca certificate --not-after 1h --san "localhost" --san "test1crt" "192.168.1.38" test1.crt test1.key --provisioner admin@dhxgc.local
 ```

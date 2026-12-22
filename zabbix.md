@@ -30,6 +30,49 @@ TLSCertFile=/var/lib/zabbix/test-agent.crt
 TLSKeyFile=/var/lib/zabbix/test-agent.key
 ```
 
+#### Настройка сертификатов для веб-интерфейса (Apache2)
+1. Проверить поддержку SSL, серты сгенерить и закинуть именно туда:
+```bash
+a2enmod ssl
+mv zabbix-web.crt /etc/ssl/certs/
+mv zabbix-web.key /etc/ssl/private/
+```
+2. Добавить в `/etc/apache2/sites-enabled/000-default.conf`:
+```xml
+VirtualHost *:443>
+        ServerName zabbix.dhxgc.local
+        SSLEngine on
+        SSLCertificateFile /etc/ssl/certs/zabbix-web.crt
+        SSLCertificateKeyFile /etc/ssl/private/zabbix-web.key
+        DocumentRoot /usr/share/zabbix
+
+        <Directory "/usr/share/zabbix">
+                Options FollowSymLinks
+                AllowOverride None
+                Require all granted
+        </Directory>
+</VirtualHost>
+```
+3. Опционально: убрать дефолтную страницу (и ебучую страницу с ошибкой об обновлении (КАКОГО ХУЯ ВООБЩЕ??)):
+```xml
+# добавить перед всеми в /etc/apache2/conf-enabled/zabbix.conf:
+<Directory "/">
+    Order deny,allow
+    Deny from all
+</Directory>
+```
+4. Опционально: включить редирект с HTTP на HTTPS:
+```bash
+a2enmod rewrite && systemctl restart apache2
+```
+```xml
+# В дефолтном виртуальном хосте *:80 /etc/apache2/sites-enabled/000-default.conf добавить эти строки:
+		RewriteEngine on
+        RewriteCond %{HTTPS} off [OR]
+        RewriteCond %{HTTP:X-Forwarded-Proto} !https
+        RewriteRule ^/(.*) https://%{HTTP_HOST}/$1 [NC,R=301,L]
+```
+
 ---
 
 #### Действия в веб-интерфейсе:
